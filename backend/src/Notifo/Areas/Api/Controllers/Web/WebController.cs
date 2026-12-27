@@ -89,7 +89,7 @@ public sealed class WebController(
         foreach (var id in request.Deleted.OrEmpty())
         {
             // It is not worth to cancel the request here and stop the tracking.
-            await userNotificationStore.DeleteAsync(id, default);
+            await userNotificationStore.DeleteAsync(App.Id, UserId, id, default);
         }
 
         var notifications = await userNotificationStore.QueryAsync(App.Id, UserId, DefaultQuery with { After = requestToken }, HttpContext.RequestAborted);

@@ -46,33 +46,41 @@ public sealed class AppResolver : IAsyncActionFilter
             appId = context.HttpContext.User.AppId();
         }
 
-        if (!string.IsNullOrWhiteSpace(appId))
+        // Without an app the required roles cannot be verified.
+        if (string.IsNullOrWhiteSpace(appId))
         {
-            var appStore = context.HttpContext.RequestServices.GetRequiredService<IAppStore>();
-
-            var app = await appStore.GetAsync(appId, context.HttpContext.RequestAborted);
-            if (app == null)
-            {
-                context.Result = new NotFoundResult();
-                return;
-            }
-
-            var currentRoles = GetRoles(app, context.HttpContext.User);
-            if (currentRoles.Count == 0 || !appPermission.RequiredAppRoles.Any(x => currentRoles.Contains(x)))
-            {
-                context.Result = new ForbidResult();
-                return;
-            }
-
-            context.HttpContext.Features.Set<IAppFeature>(new AppFeature { App = app });
+            context.Result = new ForbidResult();
+            return;
         }
+
+        var appStore = context.HttpContext.RequestServices.GetRequiredService<IAppStore>();
+
+        var app = await appStore.GetAsync(appId, context.HttpContext.RequestAborted);
+        if (app == null)
+        {
+            context.Result = new NotFoundResult();
+            return;
+        }
+
+        var currentRoles = GetRoles(app, context.HttpContext.User);
+        if (currentRoles.Count == 0 || !appPermission.RequiredAppRoles.Any(x => currentRoles.Contains(x)))
+        {
+            context.Result = new ForbidResult();
+            return;
+        }
+
+        context.HttpContext.Features.Set<IAppFeature>(new AppFeature { App = app });
 
         await next();
     }
 
     private static HashSet<string> GetRoles(App app, ClaimsPrincipal user)
     {
-        var roles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        // The host admin and the app admin role only differ by casing.
+        var roles = new HashSet<string>(StringComparer.Ordinal);
+
+        // The claims of an API key are only valid for the app of the key.
+        var isAppOfUser = string.Equals(app.Id, user.AppId(), StringComparison.OrdinalIgnoreCase);
 
         var subject = user.Sub();
         if (subject != null)
@@ -81,17 +89,20 @@ public sealed class AppResolver : IAsyncActionFilter
             {
                 roles.Add(role);
             }
-            else if (string.Equals(app.Id, user.AppId(), StringComparison.OrdinalIgnoreCase))
+            else if (isAppOfUser)
             {
                 roles.Add(NotifoRoles.AppUser);
             }
         }
 
-        foreach (var claim in user.Claims)
+        if (isAppOfUser)
         {
-            if (claim.Type == DefaultClaimTypes.AppRole)
+            foreach (var claim in user.Claims)
             {
-                roles.Add(claim.Value);
+                if (claim.Type == DefaultClaimTypes.AppRole)
+                {
+                    roles.Add(claim.Value);
+                }
             }
         }
 

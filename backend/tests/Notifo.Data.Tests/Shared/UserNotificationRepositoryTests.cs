@@ -615,11 +615,27 @@ public abstract class UserNotificationRepositoryTests
         var notification = CreateNotification(UserId1);
 
         await sut.InsertAsync(notification);
-        await sut.DeleteAsync(notification.Id);
+        await sut.DeleteAsync(AppId, UserId1, notification.Id);
 
         var result = await sut.FindAsync(notification.Id);
 
         Assert.True(result!.IsDeleted);
+    }
+
+    [Fact]
+    public async Task Should_not_mark_notification_of_other_user_or_app_as_deleted()
+    {
+        var sut = await CreateSutAsync();
+
+        var notification = CreateNotification(UserId1);
+
+        await sut.InsertAsync(notification);
+        await sut.DeleteAsync(AppId, userId2, notification.Id);
+        await sut.DeleteAsync(Guid.NewGuid().ToString(), UserId1, notification.Id);
+
+        var result = await sut.FindAsync(notification.Id);
+
+        Assert.False(result!.IsDeleted);
     }
 
     [Fact]
@@ -632,7 +648,7 @@ public abstract class UserNotificationRepositoryTests
 
         await sut.InsertAsync(deleted);
         await sut.InsertAsync(nonDeleted);
-        await sut.DeleteAsync(deleted.Id);
+        await sut.DeleteAsync(AppId, UserId1, deleted.Id);
 
         var resultDefault = await sut.QueryAsync(AppId, UserId1, new UserNotificationQuery());
         var resultNonDeleted = await sut.QueryAsync(AppId, UserId1, new UserNotificationQuery { Scope = UserNotificationQueryScope.NonDeleted });
@@ -883,7 +899,7 @@ public abstract class UserNotificationRepositoryTests
 
         await sut.InsertAsync(notification1);
         await sut.InsertAsync(notification2);
-        await sut.DeleteAsync(notification2.Id);
+        await sut.DeleteAsync(AppId, UserId1, notification2.Id);
 
         var result = await sut.QueryLastNotificationsAsync(AppId, [UserId1]);
 

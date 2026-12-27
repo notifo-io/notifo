@@ -6,7 +6,6 @@
 // ==========================================================================
 
 using System.Globalization;
-using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Localization;
@@ -17,7 +16,6 @@ using Notifo.Areas.Frontend;
 using Notifo.Domain;
 using Notifo.Domain.Utils;
 using Notifo.Pipeline;
-using Squidex.Hosting.Ssrf;
 
 namespace Notifo;
 
@@ -34,7 +32,7 @@ public class Startup(IConfiguration config)
         services.AddDefaultForwardRules();
         services.AddCors();
         services.AddMediator().AddPipeline();
-        services.AddSsrfProtectedHttpClient(config);
+        services.AddMyHttpClients(config);
 
         services.AddLocalization(options =>
         {
@@ -60,19 +58,7 @@ public class Startup(IConfiguration config)
                 options.SuppressModelStateInvalidFilter = true;
             });
 
-        services.AddHttpClient();
         services.AddHttpContextAccessor();
-
-        services.AddHttpClient("Unsafe")
-            .EnableSsrfProtection()
-            .ConfigurePrimaryHttpMessageHandler(() =>
-            {
-                return new HttpClientHandler
-                {
-                    // Decompress response so we can open the image.
-                    AutomaticDecompression = DecompressionMethods.All
-                };
-            });
 
         services.AddRouting(options =>
         {

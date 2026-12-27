@@ -158,7 +158,7 @@ public sealed class EFUserNotificationRepository<TContext>(
         }
     }
 
-    public async Task DeleteAsync(Guid id,
+    public async Task DeleteAsync(string appId, string userId, Guid id,
         CancellationToken ct = default)
     {
         using (Telemetry.Activities.StartActivity("EFUserNotificationRepository/DeleteAsync"))
@@ -167,7 +167,7 @@ public sealed class EFUserNotificationRepository<TContext>(
 
             await using var dbContext = await CreateDbContextAsync(ct);
 
-            await dbContext.Set<EFUserNotificationEntity>().Where(x => x.DocId == docId)
+            await dbContext.Set<EFUserNotificationEntity>().Where(x => x.DocId == docId && x.AppId == appId && x.UserId == userId)
                 .ExecuteUpdateAsync(u => u.SetProperty(x => x.IsDeleted, true), ct);
         }
     }

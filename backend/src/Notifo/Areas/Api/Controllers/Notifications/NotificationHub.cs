@@ -40,7 +40,7 @@ public sealed class NotificationHub(
 
     public async Task Delete(Guid id)
     {
-        await userNotificationsStore.DeleteAsync(id, Context.ConnectionAborted);
+        await userNotificationsStore.DeleteAsync(AppId, UserId, id, Context.ConnectionAborted);
 
         await Clients.User(Context.User?.Sub()!).SendAsync("notificationDeleted", new { id }, Context.ConnectionAborted);
     }
