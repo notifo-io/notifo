@@ -264,12 +264,12 @@ public sealed class MongoDbUserNotificationRepository(
         }
     }
 
-    public async Task DeleteAsync(Guid id,
+    public async Task DeleteAsync(string appId, string userId, Guid id,
         CancellationToken ct = default)
     {
         using (Telemetry.Activities.StartActivity("MongoDbUserNotificationRepository/DeleteAsync"))
         {
-            await Collection.UpdateOneAsync(x => x.Id == id, Update.Set(x => x.IsDeleted, true), cancellationToken: ct);
+            await Collection.UpdateOneAsync(x => x.Id == id && x.AppId == appId && x.UserId == userId, Update.Set(x => x.IsDeleted, true), cancellationToken: ct);
         }
     }
 

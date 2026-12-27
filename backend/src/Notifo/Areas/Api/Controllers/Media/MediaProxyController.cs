@@ -5,6 +5,7 @@
 //  All rights reserved. Licensed under the MIT license.
 // ==========================================================================
 
+using System.Diagnostics.CodeAnalysis;
 using System.Net.Http.Headers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -64,28 +65,32 @@ public sealed class MediaProxyController(
             {
                 var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, HttpContext.RequestAborted);
 
-                if (!response.IsSuccessStatusCode)
+                var mimeType = response.Content.Headers.ContentType?.MediaType;
+
+                if (!response.IsSuccessStatusCode || !IsImage(mimeType))
                 {
                     return new VirtualFileResult("~/Empty.png", "image/png");
                 }
 
-                static string MimeType(HttpContentHeaders headers)
-                {
-                    var mimeType = headers.ContentType?.ToString();
+                // SVG images can contain scripts, which must not be executed when the URL is opened directly.
+                Response.Headers[HeaderNames.ContentSecurityPolicy] = "default-src 'none'; style-src 'unsafe-inline'; sandbox";
+                Response.Headers[HeaderNames.XContentTypeOptions] = "nosniff";
 
-                    return mimeType.OrDefault("application/octet-stream");
+                static bool IsImage([NotNullWhen(true)] string? mimeType)
+                {
+                    return mimeType?.StartsWith("image/", StringComparison.OrdinalIgnoreCase) == true;
                 }
 
                 static string FileName(HttpContentHeaders headers)
                 {
-                    var mimeType = headers.ContentDisposition?.FileName;
+                    var fileName = headers.ContentDisposition?.FileName;
 
-                    return mimeType.OrDefault("file");
+                    return fileName.OrDefault("file");
                 }
 
                 var source = new ResizeSource
                 {
-                    MimeType = MimeType(response.Content.Headers),
+                    MimeType = mimeType,
                     FileId = url.Sha256Base64(),
                     FileName = FileName(response.Content.Headers),
                     FileSize = response.Content.Headers.ContentLength,

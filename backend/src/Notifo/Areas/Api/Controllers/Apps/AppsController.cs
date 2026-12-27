@@ -164,7 +164,7 @@ public sealed class AppsController(IAppStore appStore, IUserResolver userResolve
     /// <response code="200">Apps returned.</response>.
     /// <response code="404">App not found.</response>.
     [HttpPost("api/apps/{appId:notEmpty}/contributors/{contributorId:notEmpty}")]
-    [AutorizeAppUser(NotifoRoles.AppAdmin)]
+    [AutorizeAppUser(NotifoRoles.AppOwner)]
     [Produces(typeof(AppDetailsDto))]
     public async Task<IActionResult> DeleteContributor(string appId, string contributorId)
     {

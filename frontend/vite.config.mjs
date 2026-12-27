@@ -13,6 +13,9 @@ import { defineConfig } from 'vite';
 import mkcert from 'vite-plugin-mkcert';
 
 const dirName = fileURLToPath(new URL('.', import.meta.url));
+
+// The plugin requests the GitHub API, which fails in CI when the rate limit is exceeded.
+const useHttps = !process.env.VITEST;
   
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -30,7 +33,7 @@ export default defineConfig({
         preact({
             include: 'sdk/**/*.tsx',
         }),
-        mkcert(),
+        useHttps && mkcert(),
         {
             name: 'full-reload-always',
             handleHotUpdate({ server }) {
@@ -60,6 +63,6 @@ export default defineConfig({
         port: 3002,
 
         // The certificate is automatically created by the plugin.
-        https: true,
+        https: useHttps,
     },
 });

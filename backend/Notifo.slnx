@@ -17,4 +17,5 @@
   </Folder>
   <Project Path="src/Notifo/Notifo.csproj" />
   <Project Path="tests/Benchmarks/Benchmarks.csproj" />
+  <Project Path="tests/Notifo.Tests/Notifo.Tests.csproj" />
 </Solution>

@@ -117,10 +117,10 @@ public sealed class UserNotificationStore(
         return repository.FindAsync(id, ct);
     }
 
-    public Task DeleteAsync(Guid id,
+    public Task DeleteAsync(string appId, string userId, Guid id,
         CancellationToken ct = default)
     {
-        return repository.DeleteAsync(id, ct);
+        return repository.DeleteAsync(appId, userId, id, ct);
     }
 
     public Task<bool> IsHandledAsync(ChannelJob job, ICommunicationChannel channel,

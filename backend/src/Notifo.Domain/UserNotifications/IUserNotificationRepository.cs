@@ -34,7 +34,7 @@ public interface IUserNotificationRepository
     Task<UserNotification?> FindAsync(Guid id,
         CancellationToken ct = default);
 
-    Task DeleteAsync(Guid id,
+    Task DeleteAsync(string appId, string userId, Guid id,
         CancellationToken ct = default);
 
     Task InsertAsync(UserNotification notification,

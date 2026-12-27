@@ -16,7 +16,7 @@ jobs:
       - name: Prepare - Setup dotnet
         uses: actions/setup-dotnet@v4.3.1
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Test - TestContainers
         run: dotnet test backend/Notifo.slnx --filter "Category=TestContainer&Category!=Dependencies"
@@ -59,7 +59,7 @@ jobs:
       - name: Test - RUN
         uses: kohlerdominik/docker-run-action@v2.0.0
         with:
-          image: mcr.microsoft.com/dotnet/sdk:10.0
+          image: mcr.microsoft.com/dotnet/sdk:11.0
           environment: |
             MAILCATCHER__HOST__SMTP=mailcatcher
             MESSAGEBIRD__ACCESSKEY=${{ secrets.MESSAGEBIRD__ACCESSKEY }}
@@ -74,7 +74,7 @@ jobs:
       - name: Test - RUN on GooglePubSub
         uses: kohlerdominik/docker-run-action@v2.0.0
         with:
-          image: mcr.microsoft.com/dotnet/sdk:10.0
+          image: mcr.microsoft.com/dotnet/sdk:11.0
           environment: |
             MAILCATCHER__HOST__SMTP=mailcatcher
             MESSAGEBIRD__ACCESSKEY=${{ secrets.MESSAGEBIRD__ACCESSKEY }}
